@@ -17,8 +17,8 @@ from dharok.tetra import extract_mesh
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Generate a printable Dharok the Wretched figurine")
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts"))
-    parser.add_argument("--voxel", type=float, default=1.0, help="Voxel size in millimeters")
-    parser.add_argument("--preview-size", type=int, default=800)
+    parser.add_argument("--voxel", type=float, default=0.8, help="Voxel size in millimeters")
+    parser.add_argument("--preview-size", type=int, default=900)
     parser.add_argument("--skip-preview", action="store_true")
     return parser.parse_args()
 

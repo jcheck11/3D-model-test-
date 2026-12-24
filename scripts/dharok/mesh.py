@@ -369,6 +369,42 @@ def write_binary_stl(path: Path, mesh: Mesh) -> None:
             handle.write(struct.pack("<12fH", *coordinates, 0))
 
 
+def read_binary_stl(path: Path) -> tuple[Mesh, float]:
+    data = path.read_bytes()
+    if len(data) < 84:
+        raise ValueError("Binary STL is shorter than its header")
+    triangle_count = struct.unpack_from("<I", data, 80)[0]
+    expected_size = 84 + triangle_count * 50
+    if len(data) != expected_size:
+        raise ValueError(f"Binary STL size is {len(data)}, expected {expected_size}")
+    vertices: list[Vec3] = []
+    triangles: list[tuple[int, int, int]] = []
+    vertex_indices: dict[Vec3, int] = {}
+    maximum_normal_error = 0.0
+    offset = 84
+    for _ in range(triangle_count):
+        record = struct.unpack_from("<12fH", data, offset)
+        offset += 50
+        if not all(math.isfinite(value) for value in record[:12]):
+            raise ValueError("Binary STL contains a non-finite coordinate or normal")
+        normal = record[:3]
+        normal_length = math.sqrt(sum(value * value for value in normal))
+        maximum_normal_error = max(maximum_normal_error, abs(normal_length - 1.0))
+        coordinates = record[3:12]
+        triangle = []
+        for start in (0, 3, 6):
+            vertex = coordinates[start : start + 3]
+            index = vertex_indices.get(vertex, -1)
+            if index < 0:
+                index = len(vertices)
+                vertices.append(vertex)
+                vertex_indices[vertex] = index
+            triangle.append(index)
+        triangles.append((triangle[0], triangle[1], triangle[2]))
+    mesh = Mesh(vertices, triangles, [0] * len(triangles), ["stone"])
+    return mesh, maximum_normal_error
+
+
 def write_obj(
     path: Path,
     mesh: Mesh,
