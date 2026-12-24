@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from dharok.geometry import Capsule, Ellipsoid, ExtrudedPolygon, Scene
-from dharok.mesh import Mesh, remove_micro_artifacts, validate_mesh, voxelize, write_binary_stl
+from dharok.mesh import Mesh, read_binary_stl, remove_micro_artifacts, validate_mesh, voxelize, write_binary_stl
 from dharok.tetra import extract_mesh
 
 
@@ -53,6 +53,9 @@ class MeshTests(unittest.TestCase):
             data = path.read_bytes()
             self.assertEqual(len(data), 84 + 50 * len(mesh.triangles))
             self.assertEqual(struct.unpack("<I", data[80:84])[0], len(mesh.triangles))
+            exported, maximum_normal_error = read_binary_stl(path)
+            self.assertLess(maximum_normal_error, 1e-6)
+            self.assertTrue(validate_mesh(exported)["watertight_single_solid"])
 
     def test_micro_artifact_cleanup_preserves_large_component(self) -> None:
         vertices = [

@@ -124,8 +124,8 @@ def add_torso(scene: Scene) -> None:
             1.25,
             "bone",
         )
-        for x, z in ((side * 27, 122), (side * 23, 102), (side * 15, 86)):
-            scene.add(Ellipsoid((x, -17, z), (2.0, 1.8, 2.0)), "trim")
+        for x, y, z in ((side * 27, -17, 122), (side * 18, -20, 102), (side * 15, -17, 86)):
+            scene.add(Ellipsoid((x, y, z), (2.0, 1.8, 2.0)), "trim")
     add_line(scene, [(0, -23, 124), (0, -18, 108)], 1.8, "trim")
     scene.add(Capsule((0, 1, 132), (0, 0, 143), 10.5), "skin", 0.8)
     scene.add(TorusZ((0, 0, 135), 11.5, 2.0), "trim")
